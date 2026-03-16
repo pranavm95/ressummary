@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ressummary — medical research, made clear</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --teal:#1D9E75;--teal-light:#E1F5EE;--teal-mid:#9FE1CB;--teal-dark:#085041;--teal-deep:#0F6E56;
+  --blue-light:#E6F1FB;--blue:#378ADD;--blue-deep:#185FA5;
+  --purple-light:#EEEDFE;--purple-dark:#3C3489;
+  --amber-light:#FAEEDA;--amber:#EF9F27;--amber-dark:#633806;
+  --red-light:#FCEBEB;--red:#E24B4A;--red-dark:#501313;
+  --gray-light:#F1EFE8;--gray:#888780;
+  --text:#1a1a18;--text-muted:#6b6b67;--text-faint:#9b9b97;
+  --border:rgba(0,0,0,0.1);--border-mid:rgba(0,0,0,0.18);
+  --bg:#fafaf8;--bg-card:#ffffff;--bg-surface:#f4f4f0;
+  --radius:10px;--radius-sm:6px;--radius-pill:20px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --text:#f0efe8;--text-muted:#a0a09a;--text-faint:#6b6b67;
+  --border:rgba(255,255,255,0.1);--border-mid:rgba(255,255,255,0.18);
+  --bg:#181816;--bg-card:#222220;--bg-surface:#2a2a27;
+  --teal-light:#0a2e22;--teal-mid:#0f5c40;--teal-dark:#9FE1CB;
+  --blue-light:#0a1e35;--purple-light:#1a1840;--purple-dark:#AFA9EC;
+  --amber-light:#2a1e08;--amber-dark:#FAC775;
+  --red-light:#2a0f0f;--red-dark:#F09595;--gray-light:#2a2a27;
+}}
+html{font-size:15px;}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.65;min-height:100vh;}
+
+.site-header{display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:56px;border-bottom:0.5px solid var(--border);background:var(--bg-card);position:sticky;top:0;z-index:100;}
+.logo{font-family:'Playfair Display',serif;font-size:21px;font-weight:600;letter-spacing:-0.5px;color:var(--text);text-decoration:none;}
+.logo em{color:var(--teal);font-style:normal;}
+
+.main{max-width:820px;margin:0 auto;padding:40px 24px 80px;}
+
+.intro-block{margin-bottom:32px;}
+.intro-block h1{font-family:'Playfair Display',serif;font-size:30px;font-weight:600;letter-spacing:-0.5px;line-height:1.25;margin-bottom:8px;}
+.intro-block h1 em{color:var(--teal);font-style:italic;}
+.intro-block p{font-size:15px;color:var(--text-muted);max-width:520px;line-height:1.65;}
+
+.input-card{background:var(--bg-card);border:0.5px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.input-card textarea{width:100%;min-height:200px;padding:20px;border:none;background:transparent;color:var(--text);font-family:inherit;font-size:14px;line-height:1.7;resize:vertical;outline:none;}
+.input-card textarea::placeholder{color:var(--text-faint);}
+.input-footer{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-top:0.5px solid var(--border);background:var(--bg-surface);flex-wrap:wrap;gap:10px;}
+.char-count{font-size:12px;color:var(--text-faint);}
+
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;}
+.topic-tag{font-size:11px;font-weight:500;padding:4px 12px;border-radius:var(--radius-pill);border:0.5px solid var(--border);color:var(--text-muted);background:var(--bg-card);}
+
+.btn-primary{display:inline-flex;align-items:center;gap:8px;font-family:inherit;font-size:14px;font-weight:500;color:#fff;background:var(--teal);border:none;border-radius:var(--radius-pill);padding:10px 22px;cursor:pointer;transition:background 0.15s,transform 0.1s;}
+.btn-primary:hover{background:var(--teal-deep);}
+.btn-primary:active{transform:scale(0.98);}
+.btn-primary:disabled{opacity:0.45;cursor:not-allowed;transform:none;}
+
+.btn-ghost{display:inline-flex;align-items:center;gap:7px;font-family:inherit;font-size:13px;font-weight:500;color:var(--text-muted);background:var(--bg-surface);border:0.5px solid var(--border);border-radius:var(--radius-pill);padding:8px 16px;cursor:pointer;transition:background 0.15s,color 0.15s;}
+.btn-ghost:hover{background:var(--bg-card);color:var(--text);}
+
+.error-box{background:var(--red-light);border:0.5px solid #F7C1C1;border-radius:var(--radius-sm);padding:12px 14px;font-size:13px;color:var(--red-dark);line-height:1.6;margin-top:12px;display:none;}
+.error-box.visible{display:block;}
+
+/* LOADING */
+.loading-wrap{display:none;padding:52px 24px;text-align:center;max-width:820px;margin:0 auto;}
+.loading-wrap.visible{display:block;}
+.loading-wrap p{font-size:13px;color:var(--text-muted);margin-bottom:14px;}
+.loading-bar-wrap{width:220px;height:3px;background:var(--border);border-radius:3px;overflow:hidden;margin:0 auto;}
+.loading-bar{height:100%;background:var(--teal);border-radius:3px;animation:loadSlide 1.6s ease-in-out infinite;}
+@keyframes loadSlide{0%{transform:translateX(-100%);}100%{transform:translateX(650%);}}
+.loading-label{font-size:12px;color:var(--text-faint);margin-top:10px;}
+
+/* RESULTS */
+.results-area{display:none;animation:fadeUp 0.35s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+.paper-header{margin-bottom:24px;padding-bottom:20px;border-bottom:0.5px solid var(--border);}
+.paper-header h2{font-family:'Playfair Display',serif;font-size:22px;font-weight:600;line-height:1.35;margin-bottom:10px;letter-spacing:-0.3px;}
+.paper-meta{display:flex;flex-wrap:wrap;gap:7px;}
+.meta-chip{font-size:11px;font-weight:500;padding:3px 10px;border-radius:var(--radius-pill);border:0.5px solid var(--border);color:var(--text-muted);}
+.meta-chip.field{background:var(--teal-light);color:var(--teal-dark);border-color:var(--teal-mid);}
+
+.tab-nav{display:flex;border-bottom:0.5px solid var(--border);margin-bottom:28px;overflow-x:auto;scrollbar-width:none;}
+.tab-nav::-webkit-scrollbar{display:none;}
+.tab-btn{font-family:inherit;font-size:11px;font-weight:500;color:var(--text-faint);background:none;border:none;border-bottom:2px solid transparent;padding:11px 16px;cursor:pointer;white-space:nowrap;text-transform:uppercase;letter-spacing:0.5px;transition:color 0.15s,border-color 0.15s;}
+.tab-btn:hover{color:var(--text-muted);}
+.tab-btn.active{color:var(--teal);border-bottom-color:var(--teal);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+
+.level-card{border:0.5px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:12px;background:var(--bg-card);}
+.level-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;cursor:pointer;background:var(--bg-surface);user-select:none;transition:background 0.15s;}
+.level-header:hover{background:var(--bg-card);}
+.level-label{display:flex;align-items:center;gap:12px;}
+.level-num{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;flex-shrink:0;}
+.level-num.l1{background:var(--teal-light);color:var(--teal-deep);}
+.level-num.l2{background:var(--blue-light);color:var(--blue-deep);}
+.level-num.l3{background:var(--purple-light);color:var(--purple-dark);}
+.level-title{font-size:14px;font-weight:500;}
+.level-sub{font-size:12px;color:var(--text-muted);margin-top:1px;}
+.chevron{transition:transform 0.2s;color:var(--text-faint);font-size:11px;}
+.chevron.open{transform:rotate(180deg);}
+.level-body{display:none;padding:18px 20px;border-top:0.5px solid var(--border);font-size:14px;line-height:1.75;}
+.level-body.open{display:block;}
+.level-body p{margin-bottom:12px;}
+.level-body p:last-child{margin-bottom:0;}
+
+.sec-label{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:0.8px;color:var(--text-faint);margin-bottom:8px;margin-top:18px;}
+.sec-label:first-child{margin-top:0;}
+
+.meter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:20px;}
+.meter-card{background:var(--bg-surface);border-radius:var(--radius);padding:14px 16px;border:0.5px solid var(--border);}
+.meter-title{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:0.7px;color:var(--text-faint);margin-bottom:7px;}
+.meter-value{font-size:15px;font-weight:500;margin-bottom:8px;}
+.meter-desc{font-size:12px;color:var(--text-muted);line-height:1.55;}
+.bar-track{height:5px;background:var(--border);border-radius:3px;margin-bottom:8px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:3px;}
+.bar-green{background:var(--teal);}.bar-amber{background:var(--amber);}.bar-red{background:var(--red);}.bar-blue{background:var(--blue);}
+.score-row{display:flex;align-items:center;gap:10px;margin-bottom:7px;}
+.score-label{font-size:12px;color:var(--text-muted);min-width:110px;}
+.score-track{flex:1;height:4px;background:var(--border);border-radius:3px;overflow:hidden;}
+.score-fill{height:100%;border-radius:3px;}
+.score-val{font-size:12px;font-weight:500;min-width:28px;text-align:right;}
+.evidence-badge{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:var(--radius);font-size:14px;font-weight:500;}
+.badge-strong{background:var(--teal-light);color:var(--teal-dark);}
+.badge-prelim{background:var(--amber-light);color:var(--amber-dark);}
+.badge-early{background:var(--red-light);color:var(--red-dark);}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.dot-green{background:var(--teal);}.dot-amber{background:var(--amber);}.dot-red{background:var(--red);}
+
+.impact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:16px;}
+.impact-card{border-radius:var(--radius);padding:16px;border:0.5px solid var(--border);}
+.impact-card .ic-label{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:8px;}
+.impact-card p{font-size:13px;line-height:1.65;}
+.ic-prev{background:var(--gray-light);}.ic-prev .ic-label{color:var(--gray);}
+.ic-new{background:var(--teal-light);}.ic-new .ic-label{color:var(--teal-deep);}
+.ic-future{background:var(--blue-light);}.ic-future .ic-label{color:var(--blue-deep);}
+.ic-clinical{background:var(--purple-light);}.ic-clinical .ic-label{color:var(--purple-dark);}
+.impact-row{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:0.5px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-surface);margin-bottom:10px;}
+.impact-icon{width:30px;height:30px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;font-weight:500;}
+.impact-row-title{font-size:13px;font-weight:500;margin-bottom:3px;}
+.impact-row-sub{font-size:12px;color:var(--text-muted);line-height:1.55;}
+
+.study-compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+@media(max-width:540px){.study-compare{grid-template-columns:1fr;}}
+.study-box{border-radius:var(--radius);border:0.5px solid var(--border);padding:14px;background:var(--bg-card);border-top-width:3px;border-top-left-radius:0;border-top-right-radius:0;}
+.study-box.a{border-top-color:var(--blue);}.study-box.b{border-top-color:#D4537E;}
+.study-box h3{font-size:13px;font-weight:500;margin-bottom:10px;}
+.study-stat{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:0.5px solid var(--border);}
+.study-stat:last-child{border-bottom:none;}
+.study-stat .sk{color:var(--text-muted);}
+.study-stat .sv{font-weight:500;text-align:right;max-width:60%;}
+.conflict-item{display:flex;align-items:flex-start;gap:10px;font-size:13px;padding:7px 0;color:var(--text-muted);border-bottom:0.5px solid var(--border);}
+.conflict-item:last-child{border-bottom:none;}
+.conflict-dot{width:5px;height:5px;border-radius:50%;background:var(--amber);flex-shrink:0;margin-top:7px;}
+.consensus-box{background:var(--bg-surface);border-radius:var(--radius);padding:16px;border:0.5px solid var(--border);margin-top:16px;}
+.consensus-box h3{font-size:13px;font-weight:500;margin-bottom:8px;}
+.consensus-box p{font-size:13px;color:var(--text-muted);line-height:1.65;}
+
+.breakdown-step{display:flex;gap:16px;margin-bottom:20px;padding-bottom:20px;border-bottom:0.5px solid var(--border);}
+.breakdown-step:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.step-circle{width:34px;height:34px;border-radius:50%;background:var(--bg-surface);border:0.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;flex-shrink:0;}
+.step-content h3{font-size:14px;font-weight:500;margin-bottom:6px;}
+.step-content p{font-size:13px;color:var(--text-muted);line-height:1.65;}
+
+@media(max-width:600px){
+  .site-header{padding:0 16px;}
+  .main{padding:24px 16px 60px;}
+  .meter-grid,.impact-grid{grid-template-columns:1fr;}
+  .intro-block h1{font-size:24px;}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a href="#" class="logo" onclick="resetAll();return false;">res<em>summary</em></a>
+</header>
+
+<main class="main">
+  <div class="intro-block" id="introBlock">
+    <h1>Medical research,<br><em>made clear.</em></h1>
+    <p>Paste any research paper — abstract, full text, or summary — and get an instant AI analysis across five frameworks.</p>
+  </div>
+
+  <div id="pasteZone">
+    <div class="error-box" id="mainError"></div>
+    <div class="input-card">
+      <textarea id="paperInput" placeholder="Paste your research paper here — abstract, full text, or a detailed summary. The more you provide, the richer the analysis."></textarea>
+      <div class="input-footer">
+        <span class="char-count" id="charCount">0 characters</span>
+        <button class="btn-primary" id="analyseBtn" onclick="analysePaper()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.663 17h4.673M12 3v1m6.364 1.636-.707.707M21 12h-1M4 12H3m3.343-5.657-.707-.707m2.828 9.9a5 5 0 1 1 7.072 0l-.548.547A3.374 3.374 0 0 0 14 18.469V19a2 2 0 1 1-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+          Analyse paper
+        </button>
+      </div>
+    </div>
+    <div class="tag-row">
+      <span class="topic-tag">neuroscience</span>
+      <span class="topic-tag">immunology</span>
+      <span class="topic-tag">genetics</span>
+      <span class="topic-tag">oncology</span>
+      <span class="topic-tag">metabolism</span>
+      <span class="topic-tag">cardiology</span>
+      <span class="topic-tag">aging</span>
+      <span class="topic-tag">pharmacology</span>
+    </div>
+  </div>
+</main>
+
+<div class="loading-wrap" id="loadingWrap">
+  <p>Analysing your paper across all five frameworks…</p>
+  <div class="loading-bar-wrap"><div class="loading-bar"></div></div>
+  <div class="loading-label" id="loadingLabel">Extracting key findings…</div>
+</div>
+
+<div class="main" style="padding-top:0;">
+  <div class="results-area" id="resultsArea">
+    <button class="btn-ghost" onclick="resetAll()" style="margin-bottom:28px;">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      Analyse another paper
+    </button>
+
+    <div class="paper-header">
+      <h2 id="paperTitle"></h2>
+      <div class="paper-meta" id="paperMeta"></div>
+    </div>
+
+    <nav class="tab-nav">
+      <button class="tab-btn active" onclick="switchTab('levels',this)">Three levels</button>
+      <button class="tab-btn" onclick="switchTab('strength',this)">Study strength</button>
+      <button class="tab-btn" onclick="switchTab('impact',this)">What changes</button>
+      <button class="tab-btn" onclick="switchTab('conflict',this)">Conflicts</button>
+      <button class="tab-btn" onclick="switchTab('breakdown',this)">5-min breakdown</button>
+    </nav>
+
+    <div class="tab-panel active" id="panel-levels">
+      <div class="level-card">
+        <div class="level-header" onclick="toggleLevel('lb1','lc1')">
+          <div class="level-label"><div class="level-num l1">1</div><div><div class="level-title">30-second explanation</div><div class="level-sub">Middle school — no jargon</div></div></div>
+          <div class="chevron open" id="lc1">▾</div>
+        </div>
+        <div class="level-body open" id="lb1"></div>
+      </div>
+      <div class="level-card">
+        <div class="level-header" onclick="toggleLevel('lb2','lc2')">
+          <div class="level-label"><div class="level-num l2">2</div><div><div class="level-title">Pre-med level</div><div class="level-sub">Mechanisms, methods, results</div></div></div>
+          <div class="chevron" id="lc2">▾</div>
+        </div>
+        <div class="level-body" id="lb2"></div>
+      </div>
+      <div class="level-card">
+        <div class="level-header" onclick="toggleLevel('lb3','lc3')">
+          <div class="level-label"><div class="level-num l3">3</div><div><div class="level-title">Research level</div><div class="level-sub">Design, statistics, limitations</div></div></div>
+          <div class="chevron" id="lc3">▾</div>
+        </div>
+        <div class="level-body" id="lb3"></div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="panel-strength">
+      <div class="meter-grid" id="meterGrid"></div>
+      <div class="sec-label">Evidence rating</div>
+      <div id="evidenceBadge"></div>
+      <p id="evidenceNote" style="font-size:12px;color:var(--text-muted);margin-top:10px;line-height:1.6;"></p>
+    </div>
+
+    <div class="tab-panel" id="panel-impact">
+      <div class="impact-grid" id="impactGrid"></div>
+      <div class="sec-label" style="margin-top:4px;">Scientific impact</div>
+      <div id="impactRows"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-conflict">
+      <div class="sec-label" style="margin-bottom:10px;">Topic</div>
+      <p id="conflictTopic" style="font-size:14px;font-weight:500;margin-bottom:18px;"></p>
+      <div class="study-compare" id="studyCompare"></div>
+      <div class="sec-label">Why studies might disagree</div>
+      <div id="conflictReasons" style="margin:10px 0;"></div>
+      <div class="consensus-box" id="consensusBox"></div>
+    </div>
+
+    <div class="tab-panel" id="panel-breakdown">
+      <div id="breakdownSteps"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_KEY = 'AIzaSyDTDDGqnTdFzmLD8Wtua3vriKvfKvmWFs8';
+const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`;
+
+const SYSTEM = `You are a medical research analyst for an educational website called ressummary. Analyse the research paper and respond ONLY with a raw JSON object — no markdown fences, no explanation, just the JSON. Start with { and end with }.
+
+Schema:
+{
+  "title": "paper title",
+  "journal": "journal name or empty string",
+  "date": "publication date or empty string",
+  "field": "one or two word field e.g. Neuroscience",
+  "sampleSize": "e.g. n = 219 or Not reported",
+  "studyType": "e.g. Randomized controlled trial",
+  "levels": {
+    "l1": "THREE short paragraphs at middle-school level, no jargon. Separate with blank lines.",
+    "l2": "THREE to FOUR paragraphs: mechanisms, methods, results. Use **bold** for key terms. Separate with blank lines.",
+    "l3": "FOUR to FIVE paragraphs: study design, stats, sample, controls, limitations, open questions. Separate with blank lines."
+  },
+  "strength": {
+    "sampleSize":  { "label": "e.g. Large — 219 participants", "score": 75, "bar": "green", "desc": "one sentence" },
+    "studyType":   { "label": "e.g. Longitudinal cohort", "score": 65, "bar": "blue", "desc": "one sentence" },
+    "replication": { "label": "e.g. Few studies", "score": 45, "bar": "amber", "desc": "one sentence" },
+    "statspower":  { "label": "e.g. Strong", "score": 80, "bar": "green", "desc": "one sentence" },
+    "biasRisk":    { "label": "e.g. Moderate", "score": 50, "bar": "amber", "desc": "one sentence" },
+    "overallScores": [
+      { "label": "Rigor", "score": 76, "bar": "green" },
+      { "label": "Generalizability", "score": 52, "bar": "amber" },
+      { "label": "Novelty", "score": 84, "bar": "green" }
+    ],
+    "evidenceRating": "prelim",
+    "evidenceLabel": "Preliminary evidence",
+    "evidenceNote": "Two sentences explaining the rating."
+  },
+  "impact": {
+    "previous": "what scientists believed before",
+    "newInsight": "what this study changes",
+    "future": "future research directions",
+    "clinical": "clinical relevance and timeline",
+    "impactRows": [
+      { "type": "supports", "title": "short title", "desc": "one sentence" },
+      { "type": "opens", "title": "short title", "desc": "one sentence" }
+    ]
+  },
+  "conflict": {
+    "topic": "the contested scientific question",
+    "studyA": { "name": "Author et al., Year (Journal)", "finding": "brief", "design": "type", "n": "size", "direction": "X causes Y" },
+    "studyB": { "name": "Author et al., Year (Journal)", "finding": "brief", "design": "type", "n": "size", "direction": "Y causes X" },
+    "reasons": ["reason 1", "reason 2", "reason 3"],
+    "consensus": "3-4 sentences on current expert consensus."
+  },
+  "breakdown": [
+    { "step": 1, "title": "Research question", "content": "one paragraph" },
+    { "step": 2, "title": "How scientists tested it", "content": "one paragraph" },
+    { "step": 3, "title": "Key results", "content": "one paragraph" },
+    { "step": 4, "title": "Limitations", "content": "one paragraph" },
+    { "step": 5, "title": "Why it matters clinically", "content": "one paragraph" }
+  ]
+}
+
+bar values: green, amber, red, or blue only.
+evidenceRating: strong, prelim, or early only.
+impactRows type: supports, challenges, or opens only.
+Do not invent data. If not reported, say so. Reply ONLY with JSON.`;
+
+const loadMsgs = ['Extracting key findings…','Evaluating study design…','Mapping scientific impact…','Comparing with existing literature…','Building all five frameworks…','Almost ready…'];
+let loadTimer;
+
+document.getElementById('paperInput').addEventListener('input', function() {
+  document.getElementById('charCount').textContent = this.value.length.toLocaleString() + ' characters';
+});
+
+async function analysePaper() {
+  const text = document.getElementById('paperInput').value.trim();
+  if (!text) { showError('Please paste a research paper first.'); return; }
+  hideError();
+  document.getElementById('analyseBtn').disabled = true;
+  showLoading();
+
+  try {
+    const resp = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: SYSTEM }] },
+        contents: [{ role: 'user', parts: [{ text: `Analyse this research paper:\n\n${text}` }] }],
+        generationConfig: { maxOutputTokens: 4000, temperature: 0.2 }
+      })
+    });
+
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.error?.message || `API error ${resp.status}`);
+    }
+
+    const data = await resp.json();
+    if (data.promptFeedback?.blockReason) throw new Error('Blocked: ' + data.promptFeedback.blockReason);
+    const raw = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('');
+    const clean = raw.replace(/^```json\s*/i,'').replace(/^```/,'').replace(/```\s*$/,'').trim();
+    const json = JSON.parse(clean);
+
+    hideLoading();
+    buildResults(json);
+  } catch(e) {
+    hideLoading();
+    showError('Something went wrong: ' + e.message);
+    document.getElementById('pasteZone').style.display = '';
+    document.getElementById('introBlock').style.display = '';
+  } finally {
+    document.getElementById('analyseBtn').disabled = false;
+  }
+}
+
+function showLoading() {
+  document.getElementById('pasteZone').style.display = 'none';
+  document.getElementById('introBlock').style.display = 'none';
+  document.getElementById('resultsArea').style.display = 'none';
+  const lw = document.getElementById('loadingWrap');
+  lw.classList.add('visible');
+  let i = 0;
+  document.getElementById('loadingLabel').textContent = loadMsgs[0];
+  loadTimer = setInterval(() => { i = (i+1) % loadMsgs.length; document.getElementById('loadingLabel').textContent = loadMsgs[i]; }, 2000);
+}
+
+function hideLoading() {
+  clearInterval(loadTimer);
+  document.getElementById('loadingWrap').classList.remove('visible');
+}
+
+function showError(msg) { const e = document.getElementById('mainError'); e.textContent = msg; e.classList.add('visible'); }
+function hideError() { document.getElementById('mainError').classList.remove('visible'); }
+
+function buildResults(d) {
+  document.getElementById('paperTitle').textContent = d.title || 'Untitled paper';
+  const m = document.getElementById('paperMeta');
+  m.innerHTML = '';
+  if (d.field)      m.innerHTML += `<span class="meta-chip field">${esc(d.field)}</span>`;
+  if (d.journal)    m.innerHTML += `<span class="meta-chip">${esc(d.journal)}</span>`;
+  if (d.date)       m.innerHTML += `<span class="meta-chip">${esc(d.date)}</span>`;
+  if (d.sampleSize) m.innerHTML += `<span class="meta-chip">${esc(d.sampleSize)}</span>`;
+  if (d.studyType)  m.innerHTML += `<span class="meta-chip">${esc(d.studyType)}</span>`;
+
+  setHTML('lb1', prose(d.levels?.l1));
+  setHTML('lb2', prose(d.levels?.l2));
+  setHTML('lb3', prose(d.levels?.l3));
+
+  const cats = [['sampleSize','Sample size'],['studyType','Study type'],['replication','Replication'],['statspower','Statistical power'],['biasRisk','Bias risk']];
+  const mg = document.getElementById('meterGrid');
+  mg.innerHTML = '';
+  cats.forEach(([k,lbl]) => {
+    const s = d.strength?.[k] || {};
+    mg.innerHTML += `<div class="meter-card"><div class="meter-title">${lbl}</div><div class="meter-value">${esc(s.label)}</div><div class="bar-track"><div class="bar-fill bar-${s.bar||'amber'}" style="width:${s.score||0}%"></div></div><div class="meter-desc">${esc(s.desc)}</div></div>`;
+  });
+  let sc = '<div class="meter-card"><div class="meter-title">Overall scores</div>';
+  (d.strength?.overallScores||[]).forEach(o => { sc += `<div class="score-row"><span class="score-label">${esc(o.label)}</span><div class="score-track"><div class="score-fill bar-fill bar-${o.bar}" style="width:${o.score}%"></div></div><span class="score-val">${o.score}</span></div>`; });
+  mg.innerHTML += sc + '</div>';
+
+  const rC = {strong:'badge-strong',prelim:'badge-prelim',early:'badge-early'};
+  const dC = {strong:'dot-green',prelim:'dot-amber',early:'dot-red'};
+  const er = d.strength?.evidenceRating || 'prelim';
+  setHTML('evidenceBadge', `<div class="evidence-badge ${rC[er]}"><div class="dot ${dC[er]}"></div>${esc(d.strength?.evidenceLabel)}</div>`);
+  document.getElementById('evidenceNote').textContent = d.strength?.evidenceNote || '';
+
+  setHTML('impactGrid', `
+    <div class="impact-card ic-prev"><div class="ic-label">Previous understanding</div><p>${esc(d.impact?.previous)}</p></div>
+    <div class="impact-card ic-new"><div class="ic-label">New insight</div><p>${esc(d.impact?.newInsight)}</p></div>
+    <div class="impact-card ic-future"><div class="ic-label">Future research</div><p>${esc(d.impact?.future)}</p></div>
+    <div class="impact-card ic-clinical"><div class="ic-label">Clinical relevance</div><p>${esc(d.impact?.clinical)}</p></div>`);
+
+  const iI = {supports:{i:'↑',bg:'var(--teal-light)',c:'var(--teal-deep)'},challenges:{i:'↕',bg:'var(--amber-light)',c:'var(--amber-dark)'},opens:{i:'→',bg:'var(--blue-light)',c:'var(--blue-deep)'}};
+  setHTML('impactRows', (d.impact?.impactRows||[]).map(r => { const ic=iI[r.type]||iI.opens; return `<div class="impact-row"><div class="impact-icon" style="background:${ic.bg};color:${ic.c};">${ic.i}</div><div><div class="impact-row-title">${esc(r.title)}</div><div class="impact-row-sub">${esc(r.desc)}</div></div></div>`; }).join(''));
+
+  document.getElementById('conflictTopic').textContent = d.conflict?.topic || '';
+  const ms = (s,cls) => `<div class="study-box ${cls}"><h3>${esc(s?.name)}</h3><div class="study-stat"><span class="sk">Finding</span><span class="sv">${esc(s?.finding)}</span></div><div class="study-stat"><span class="sk">Design</span><span class="sv">${esc(s?.design)}</span></div><div class="study-stat"><span class="sk">n</span><span class="sv">${esc(s?.n)}</span></div><div class="study-stat"><span class="sk">Direction</span><span class="sv">${esc(s?.direction)}</span></div></div>`;
+  setHTML('studyCompare', ms(d.conflict?.studyA,'a') + ms(d.conflict?.studyB,'b'));
+  setHTML('conflictReasons', (d.conflict?.reasons||[]).map(r=>`<div class="conflict-item"><div class="conflict-dot"></div><span>${esc(r)}</span></div>`).join(''));
+  setHTML('consensusBox', `<h3>Scientific consensus</h3><p>${esc(d.conflict?.consensus)}</p>`);
+  setHTML('breakdownSteps', (d.breakdown||[]).map(s=>`<div class="breakdown-step"><div class="step-circle">${s.step}</div><div class="step-content"><h3>${esc(s.title)}</h3><p>${esc(s.content)}</p></div></div>`).join(''));
+
+  document.getElementById('resultsArea').style.display = 'block';
+  switchTab('levels', document.querySelector('.tab-btn'));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function toggleLevel(bid, cid) {
+  const b=document.getElementById(bid), c=document.getElementById(cid);
+  c.classList.toggle('open', b.classList.toggle('open'));
+}
+
+function resetAll() {
+  hideLoading();
+  document.getElementById('resultsArea').style.display = 'none';
+  document.getElementById('pasteZone').style.display = '';
+  document.getElementById('introBlock').style.display = '';
+  hideError();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function setHTML(id, html) { const el=document.getElementById(id); if(el) el.innerHTML=html; }
+
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function prose(s) {
+  if (!s) return '';
+  return s.split(/\n\n+/).filter(p=>p.trim()).map(p=>`<p>${esc(p.trim()).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')}</p>`).join('');
+}
+</script>
+</body>
+</html>
